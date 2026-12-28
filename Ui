@@ -1,0 +1,72 @@
+import { useState } from 'react';
+import { Lock, Play, Copy, Check } from 'lucide-react';
+
+export interface StudioPanelProps {
+  initialInput?: string;
+  onCompile?: (source: string) => string;
+}
+
+export function StudioShell({ initialInput = '', onCompile }: StudioPanelProps) {
+  const [source, setSource] = useState(initialInput);
+  const [output, setOutput] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const handleBuild = () => {
+    if (!source.trim()) return;
+    const compiled = onCompile ? onCompile(source) : source;
+    setOutput(compiled);
+  };
+
+  const handleCopy = async () => {
+    if (!output) return;
+    await navigator.clipboard.writeText(output);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+
+  return (
+    <div className="min-h-screen bg-black text-slate-100 p-6">
+      <header className="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+        <div className="flex items-center gap-2 font-semibold text-white">
+          <Lock className="w-4 h-4 text-blue-500" />
+          <span>lunaspec V2.1</span>
+        </div>
+        <button
+          type="button"
+          onClick={handleBuild}
+          className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-medium inline-flex items-center gap-2"
+        >
+          <Play className="w-3.5 h-3.5" />
+          <span>Protect Script</span>
+        </button>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <textarea
+          value={source}
+          onChange={(e) => setSource(e.target.value)}
+          placeholder="Paste script input..."
+          className="h-96 rounded-xl bg-[#070709] border border-white/10 p-4 font-mono text-xs focus:outline-none focus:border-blue-500"
+        />
+        <div className="relative">
+          <textarea
+            readOnly
+            value={output}
+            placeholder="Protected output appears here..."
+            className="w-full h-96 rounded-xl bg-[#070709] border border-white/10 p-4 font-mono text-xs focus:outline-none"
+          />
+          {output && (
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs inline-flex items-center gap-1"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? 'Copied' : 'Copy'}</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
